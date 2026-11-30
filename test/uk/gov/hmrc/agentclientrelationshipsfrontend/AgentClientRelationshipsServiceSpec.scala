@@ -63,7 +63,7 @@ class AgentClientRelationshipsServiceSpec extends AnyWordSpecLike with Matchers 
 
   "getClientDetailsResponse" should {
     "return the connector response" in {
-      when(mockAgentClientRelationshipsConnector.getClientDetails(any(), any())(any()))
+      when(mockAgentClientRelationshipsConnector.getClientDetails(any(), any(), any())(using any()))
         .thenReturn(Future.successful(Some(testClientDetails)))
 
       await(TestService.getClientDetails("testId", testJourney)) shouldBe Some(testClientDetails)

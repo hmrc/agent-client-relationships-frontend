@@ -127,6 +127,18 @@ class AgentJourneyServiceSpec extends AnyWordSpecLike with Matchers with Mockito
       val result = await(service.nextPageUrl(AuthorisationRequest))
       result shouldBe routes.ConfirmClientController.show(AuthorisationRequest).url
 
+    "return the ConfirmCancellation URL when cancelling authorisation for a client with no name" in :
+      val sessionJourney = baseAgentJourney.copy(
+        journeyType = AgentCancelAuthorisation,
+        clientService = Some(HMRCMTDVAT),
+        clientDetailsResponse = Some(ClientDetailsResponse("", None, None, Seq("2020-01-01"), Some(Date), false, Some(HMRCMTDVAT))),
+        knownFact = Some("2020-01-01")
+      )
+      givenJourneyInSession(sessionJourney)
+
+      val result = await(service.nextPageUrl(AgentCancelAuthorisation))
+      result shouldBe routes.CheckYourAnswersController.show(AgentCancelAuthorisation).url
+
     "return the EnterClientFact URL if the provided client details have not been confirmed yet but KnowFacts do not match" in :
       val sessionJourney = baseAgentJourney.copy(
         clientService = Some(HMRCMTDVAT),

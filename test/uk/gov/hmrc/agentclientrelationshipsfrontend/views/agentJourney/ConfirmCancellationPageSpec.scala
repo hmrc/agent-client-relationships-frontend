@@ -88,4 +88,49 @@ class ConfirmCancellationPageSpec extends ViewSpecSupport {
         docWithErrors.mainContent.extractText(errorSummaryList, 1).value shouldBe "Select ‘yes’ if you want to cancel authorisation for this client"
       }
     })
+
+  "Confirm cancellation view when the client name is missing" should {
+    val service = "HMRC-CGT-PD"
+    val journey = cancellationJourney(service, supporting = false).copy(
+      clientDetailsResponse = Some(basicClientDetails.copy(
+        name = "",
+        hasExistingRelationshipFor = Some(service)
+      ))
+    )
+    implicit val journeyRequest: AgentJourneyRequest[?] = new AgentJourneyRequest("", journey, request)
+    val form: Form[Boolean] = ConfirmCancellationForm.form(ConfirmCancellationFieldName, journeyType.toString)
+    val view: HtmlFormat.Appendable = viewTemplate(form)
+    val doc: Document = Jsoup.parse(view.body)
+
+    "show the service and identifier without using a client name" in {
+      doc.select(".govuk-body").get(0).text() shouldBe
+        "You are currently authorised as the agent to manage this client’s Capital Gains Tax on UK property account."
+      doc.select(".govuk-body").get(1).text() shouldBe
+        "If you cancel this authorisation, you will no longer be able to manage their Capital Gains Tax on UK property account."
+      doc.mainContent.extractSummaryList() shouldBe Some(TestSummaryList(
+        rows = List(("Capital Gains Tax account reference", exampleClientId, ""))
+      ))
+      doc.select(".govuk-inset-text").text() shouldBe
+        "We still hold a record of this client’s Capital Gains Tax account reference, but not their name."
+    }
+  }
+
+  "Confirm cancellation view for Making Tax Digital for Income Tax when the client name is missing" should {
+    val service = "HMRC-MTD-IT"
+    val journey = cancellationJourney(service, supporting = false).copy(
+      clientDetailsResponse = Some(basicClientDetails.copy(name = "", hasExistingRelationshipFor = Some(service)))
+    )
+    implicit val journeyRequest: AgentJourneyRequest[?] = new AgentJourneyRequest("", journey, request)
+    val form: Form[Boolean] = ConfirmCancellationForm.form(ConfirmCancellationFieldName, journeyType.toString)
+    val doc: Document = Jsoup.parse(viewTemplate(form).body)
+
+    "show the Self Assessment inset before the client identifier" in {
+      val inset = doc.select(".govuk-inset-text").first()
+      val summaryList = doc.select(".govuk-summary-list").first()
+
+      inset.text() shouldBe
+        "Cancelling this authorisation will not automatically cancel any authorisation for this client for Self Assessment."
+      inset.siblingIndex() should be < summaryList.siblingIndex()
+    }
+  }
 }

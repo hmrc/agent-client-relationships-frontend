@@ -19,6 +19,7 @@ package uk.gov.hmrc.agentclientrelationshipsfrontend.services
 import uk.gov.hmrc.agentclientrelationshipsfrontend.actions.AgentRequest
 import uk.gov.hmrc.agentclientrelationshipsfrontend.connectors.AgentClientRelationshipsConnector
 import uk.gov.hmrc.agentclientrelationshipsfrontend.models.client.ManageYourTaxAgentsData
+import uk.gov.hmrc.agentclientrelationshipsfrontend.models.journey.AgentJourneyType.AgentCancelAuthorisation
 import uk.gov.hmrc.agentclientrelationshipsfrontend.models.{AgentDetails, AuthorisationRequestInfo, AuthorisationRequestInfoForClient, ClientDetailsResponse, SubmissionResponse}
 import uk.gov.hmrc.agentclientrelationshipsfrontend.models.journey.{AgentJourney, AgentJourneyRequest, ClientJourneyRequest}
 import uk.gov.hmrc.http.HeaderCarrier
@@ -30,8 +31,12 @@ import scala.concurrent.Future
 class AgentClientRelationshipsService @Inject()(agentClientRelationshipsConnector: AgentClientRelationshipsConnector) {
 
   def getClientDetails(clientId: String, journey: AgentJourney)(implicit hc: HeaderCarrier): Future[Option[ClientDetailsResponse]] =
-    agentClientRelationshipsConnector.getClientDetails(journey.getService, clientId)
-    
+    agentClientRelationshipsConnector.getClientDetails(
+      journey.getService,
+      clientId,
+      ignoreMissingClientDetails = journey.journeyType == AgentCancelAuthorisation
+    )
+
   def getClientDetails(clientId: String, service: String)(implicit hc: HeaderCarrier): Future[Option[ClientDetailsResponse]] =
     agentClientRelationshipsConnector.getClientDetails(service, clientId)
 

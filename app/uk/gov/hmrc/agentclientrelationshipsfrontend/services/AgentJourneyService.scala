@@ -59,6 +59,8 @@ class AgentJourneyService @Inject()(val journeyRepository: JourneyRepository,
           routes.CbcMissingKnownFactsController.show(journeyType).url // This is a temporary page to handle the case where we know the client has missing known facts, and so cannot proceed with the journey.
         else if (!journey.isKnownFactValid)
           routes.EnterClientFactController.show(journeyType).url
+        else if (journeyType == AgentJourneyType.AgentCancelAuthorisation && journey.clientDetailsResponse.exists(_.name.isEmpty))
+          routes.CheckYourAnswersController.show(journeyType).url
         else if (journey.clientConfirmed.isEmpty)
           routes.ConfirmClientController.show(journeyType).url
         else if (journey.clientConfirmed.contains(false))
