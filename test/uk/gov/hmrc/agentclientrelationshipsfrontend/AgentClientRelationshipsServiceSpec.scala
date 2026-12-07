@@ -16,14 +16,15 @@
 
 package uk.gov.hmrc.agentclientrelationshipsfrontend
 
-import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{reset, when}
+import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.scalatest.BeforeAndAfterEach
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpecLike
 import org.scalatestplus.mockito.MockitoSugar.mock
 import play.api.test.Helpers.{await, defaultAwaitTimeout}
 import uk.gov.hmrc.agentclientrelationshipsfrontend.connectors.AgentClientRelationshipsConnector
+import uk.gov.hmrc.agentclientrelationshipsfrontend.models.journey.AgentJourneyType.AgentCancelAuthorisation
 import uk.gov.hmrc.agentclientrelationshipsfrontend.models.journey.{AgentJourney, AgentJourneyType}
 import uk.gov.hmrc.agentclientrelationshipsfrontend.models.{ClientDetailsResponse, KnownFactType}
 import uk.gov.hmrc.agentclientrelationshipsfrontend.services.AgentClientRelationshipsService
@@ -62,11 +63,18 @@ class AgentClientRelationshipsServiceSpec extends AnyWordSpecLike with Matchers 
   )
 
   "getClientDetailsResponse" should {
-    "return the connector response" in {
-      when(mockAgentClientRelationshipsConnector.getClientDetails(any(), any(), any())(using any()))
+    "return the connector response non agent cancel journey" in {
+      when(mockAgentClientRelationshipsConnector.getClientDetails(any(), any(), eqTo(false))(using any()))
         .thenReturn(Future.successful(Some(testClientDetails)))
 
       await(TestService.getClientDetails("testId", testJourney)) shouldBe Some(testClientDetails)
+    }
+
+    "return the connector response agent cancel journey" in {
+      when(mockAgentClientRelationshipsConnector.getClientDetails(any(), any(), eqTo(true))(using any()))
+        .thenReturn(Future.successful(Some(testClientDetails)))
+
+      await(TestService.getClientDetails("testId", testJourney.copy(journeyType = AgentCancelAuthorisation))) shouldBe Some(testClientDetails)
     }
   }
 }
