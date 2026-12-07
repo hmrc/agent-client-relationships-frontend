@@ -30,7 +30,10 @@ import scala.collection.immutable.Seq
 
 class EnterClientIdControllerISpec extends ComponentSpecHelper with AuthStubs :
 
-  def getClientDetailsUrl(service: String, clientId: String) = s"/agent-client-relationships/client/$service/details/$clientId"
+  def getClientDetailsUrl(service: String, clientId: String, maybeJourney: Option[AgentJourney] = None): String = {
+    val ignoreMissingClientDetails = maybeJourney.exists(_.journeyType == AgentCancelAuthorisation)
+    s"/agent-client-relationships/client/$service/details/$clientId\\?ignoreMissingClientDetails=$ignoreMissingClientDetails"
+  }
 
   def testClientDetailsResponseJson(isTrust: Boolean): JsObject = if isTrust then Json.obj(
     "name" -> "anything",
@@ -268,7 +271,7 @@ class EnterClientIdControllerISpec extends ComponentSpecHelper with AuthStubs :
       allOptionsForClientType.get(j.getClientType).map(allOptions =>
         allOptions.foreach(o => s"redirect to the next page after storing answer of ${exampleValueForService(o)} for ${j.getClientType} $o" in :
           authoriseAsAgent()
-          stubGet(getClientDetailsUrl(o, exampleValueForService(o)), OK, testClientDetailsResponseJson(o == "HMRC-TERS-ORG" | o == "HMRC-TERSNT-ORG").toString)
+          stubGet(getClientDetailsUrl(o, exampleValueForService(o), Some(j)), OK, testClientDetailsResponseJson(o == "HMRC-TERS-ORG" | o == "HMRC-TERSNT-ORG").toString)
           await(journeyService.saveJourney(j.copy(clientService = Some(o))))
           val result = post(routes.EnterClientIdController.onSubmit(AgentJourneyType.AgentCancelAuthorisation).url)(Map(
             s"${getFieldName(o)}" -> Seq(exampleValueForService(o))
@@ -289,7 +292,7 @@ class EnterClientIdControllerISpec extends ComponentSpecHelper with AuthStubs :
     "redirect to the ConfirmClient page when the clientId and clientDetailsResponse are already in session and  knowFacts match" in :
       authoriseAsAgent()
       val knowFact = "TestPotsCode"
-      val clientDetailsResponse = ClientDetailsResponse("", None, None, Seq(knowFact), None, false, None)
+      val clientDetailsResponse = ClientDetailsResponse("test", None, None, Seq(knowFact), None, false, None)
       await(journeyService.saveJourney(businessAgentCancelAuthorisationJourney.copy(clientService = Some("HMRC-CBC-ORG"), clientId = Some(exampleCbcId), clientDetailsResponse = Some(clientDetailsResponse), knownFact = Some(knowFact))))
       val result = post(routes.EnterClientIdController.onSubmit(AgentJourneyType.AgentCancelAuthorisation).url)(Map(
         getFieldName("HMRC-CBC-ORG") -> Seq(exampleCbcId)
@@ -311,7 +314,7 @@ class EnterClientIdControllerISpec extends ComponentSpecHelper with AuthStubs :
 
     "redirect to client-not-found when the CBC clientDetailsResponse from the API was empty" in :
       authoriseAsAgent()
-      stubGet(getClientDetailsUrl("HMRC-CBC-ORG", exampleCbcId), NOT_FOUND, "")
+      stubGet(getClientDetailsUrl("HMRC-CBC-ORG", exampleCbcId, Some(businessAgentCancelAuthorisationJourney)), NOT_FOUND, "")
       await(journeyService.saveJourney(businessAgentCancelAuthorisationJourney.copy(clientService = Some("HMRC-CBC-ORG"))))
       val result = post(routes.EnterClientIdController.onSubmit(AgentJourneyType.AgentCancelAuthorisation).url)(Map(
         getFieldName("HMRC-CBC-ORG") -> Seq(exampleCbcId)
