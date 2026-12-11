@@ -120,7 +120,7 @@ class TrackRequestsControllerISpec extends ComponentSpecHelper with AuthStubs :
       authoriseAsAgent()
       val invitationId = "someInvitationId"
       stubGet(s"/agent-client-relationships/agent/$testArn/authorisation-request-info/$invitationId", OK, authorisationRequestInfoResponseJson().toString)
-      stubGet(s"/agent-client-relationships/client/HMRC-MTD-IT/details/AB123456C", OK, clientDetailsResponseJson(false).toString)
+      stubGet(s"/agent-client-relationships/client/HMRC-MTD-IT/details/AB123456C\\?ignoreMissingClientDetails=false", OK, clientDetailsResponseJson(false).toString)
       val result = get(routes.TrackRequestsController.restartInvitation(invitationId).url)
       result.status shouldBe SEE_OTHER
       result.header("location").value shouldBe journeyRoutes.EnterClientFactController.show(AgentJourneyType.AuthorisationRequest).url
@@ -129,7 +129,7 @@ class TrackRequestsControllerISpec extends ComponentSpecHelper with AuthStubs :
       authoriseAsAgent()
       val invitationId = "someInvitationId"
       stubGet(s"/agent-client-relationships/agent/$testArn/authorisation-request-info/$invitationId", OK, authorisationRequestInfoResponseJson().toString)
-      stubGet(s"/agent-client-relationships/client/HMRC-MTD-IT/details/AB123456C", OK, clientDetailsResponseJson(true).toString)
+      stubGet(s"/agent-client-relationships/client/HMRC-MTD-IT/details/AB123456C\\?ignoreMissingClientDetails=false", OK, clientDetailsResponseJson(true).toString)
       val result = get(routes.TrackRequestsController.restartInvitation(invitationId).url)
       result.status shouldBe SEE_OTHER
       result.header("location").value shouldBe journeyRoutes.ConfirmClientController.show(AgentJourneyType.AuthorisationRequest).url
@@ -146,7 +146,7 @@ class TrackRequestsControllerISpec extends ComponentSpecHelper with AuthStubs :
       authoriseAsAgent()
       val invitationId = "someInvitationId"
       stubGet(s"/agent-client-relationships/agent/$testArn/authorisation-request-info/$invitationId", OK, authorisationRequestInfoResponseJson().toString)
-      stubGet(s"/agent-client-relationships/client/HMRC-MTD-IT/details/AB123456C", OK, clientDetailsForDeAuthResponseJson().toString)
+      stubGet(s"/agent-client-relationships/client/HMRC-MTD-IT/details/AB123456C\\?ignoreMissingClientDetails=false", OK, clientDetailsForDeAuthResponseJson().toString)
       val result = get(routes.TrackRequestsController.deAuthFromInvitation(invitationId).url)
       result.status shouldBe SEE_OTHER
       result.header("location").value shouldBe journeyRoutes.CheckYourAnswersController.show(AgentJourneyType.AgentCancelAuthorisation).url

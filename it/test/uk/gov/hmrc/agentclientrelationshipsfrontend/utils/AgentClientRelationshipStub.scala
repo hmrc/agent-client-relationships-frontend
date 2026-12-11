@@ -24,10 +24,10 @@ import views.html.helper.urlEncode
 trait AgentClientRelationshipStub {
 
   def givenClientRelationshipFor(service: String, clientId: String, body: String): StubMapping = stubGet(
-    s"/agent-client-relationships/client/$service/details/$clientId", OK, body)
+    s"/agent-client-relationships/client/$service/details/$clientId\\?ignoreMissingClientDetails=false", OK, body)
 
   def givenNotFoundForServiceAndClient(service: String, clientId: String): StubMapping = stubGet(
-    s"/agent-client-relationships/client/$service/details/$clientId", NOT_FOUND, "")
+    s"/agent-client-relationships/client/$service/details/$clientId\\?ignoreMissingClientDetails=false", NOT_FOUND, "")
 
   def givenGetAuthorisationRequest(arn: String, invitationId: String, status: Int, body: String): StubMapping = stubGet(
     s"/agent-client-relationships/agent/$arn/authorisation-request-info/$invitationId", status, body)

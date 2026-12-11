@@ -35,7 +35,7 @@ class AgentClientRelationshipsConnectorISpec extends ComponentSpecHelper with Ag
   implicit val hc: HeaderCarrier = HeaderCarrier()
   val testConnector: AgentClientRelationshipsConnector = app.injector.instanceOf[AgentClientRelationshipsConnector]
 
-  def getClientDetailsUrl(service: String, clientId: String) = s"/agent-client-relationships/client/$service/details/$clientId"
+  def getClientDetailsUrl(service: String, clientId: String) = s"/agent-client-relationships/client/$service/details/$clientId\\?ignoreMissingClientDetails=false"
 
   def getValidateLinkResponseUrl(uid: String, normalizedAgentName: String) = s"/agent-client-relationships/agent/agent-reference/uid/$uid/$normalizedAgentName"
 

@@ -57,6 +57,8 @@ class AgentJourneyService @Inject()(val journeyRepository: JourneyRepository,
           routes.EnterClientIdController.show(journeyType).url
         else if (journey.clientDetailsResponse.exists(_.isMissingEacdKnownFacts.contains(true)))
           routes.CbcMissingKnownFactsController.show(journeyType).url // This is a temporary page to handle the case where we know the client has missing known facts, and so cannot proceed with the journey.
+        else if (skipConfirmClient(journeyType, journey))
+          routes.CheckYourAnswersController.show(journeyType).url
         else if (!journey.isKnownFactValid)
           routes.EnterClientFactController.show(journeyType).url
         else if (journey.clientConfirmed.isEmpty)
@@ -92,5 +94,16 @@ class AgentJourneyService @Inject()(val journeyRepository: JourneyRepository,
       clientsLegacyRelationships = request.journey.getClientDetailsResponse.clientsLegacyRelationships
         .getOrElse(throw new RuntimeException("Agent tried to start mapping for client without legacy relationships")),
       clientName = request.journey.getClientDetailsResponse.name
+    )
+
+  private def skipConfirmClient(journeyType: AgentJourneyType, journey: AgentJourney): Boolean =
+    journeyType == AgentJourneyType.AgentCancelAuthorisation
+    &&
+    journey.clientDetailsResponse.exists(cdr =>
+      cdr.name.isEmpty
+      &&
+      cdr.knownFacts.isEmpty
+      &&
+      cdr.knownFactType.isEmpty
     )
 }

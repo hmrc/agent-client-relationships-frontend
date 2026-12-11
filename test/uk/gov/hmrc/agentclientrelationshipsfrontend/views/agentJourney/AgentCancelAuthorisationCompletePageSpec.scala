@@ -111,4 +111,19 @@ class AgentCancelAuthorisationCompletePageSpec extends ViewSpecSupport {
         doc.mainContent.extractLink(3).value shouldBe TestLink(s"Return to agent services account homepage", expectedUrl)
       }
     }
+
+  "AgentCancelAuthorisationCompletePage view when the client name is missing" should {
+    implicit val journeyRequest: AgentJourneyRequest[?] = new AgentJourneyRequest(
+      "",
+      completeJourney.copy(confirmationService = Some("HMRC-MTD-VAT")),
+      request
+    )
+    val view: HtmlFormat.Appendable = viewTemplate(confirmationData.copy(clientName = "", service = "HMRC-MTD-VAT"))
+    val doc: Document = Jsoup.parse(view.body)
+
+    "refer to this client instead of an empty name" in {
+      doc.mainContent.extractText(p, 1).value shouldBe
+        s"$agentName is no longer authorised to manage this client’s ${serviceLabels("HMRC-MTD-VAT")}."
+    }
+  }
 }

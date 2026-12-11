@@ -18,6 +18,7 @@
 @import uk.gov.hmrc.agentclientrelationshipsfrontend.views.html.components.SubmitButton
 @import uk.gov.hmrc.agentclientrelationshipsfrontend.controllers.journey.routes
 @import uk.gov.hmrc.agentclientrelationshipsfrontend.models.journey.AgentJourneyRequest
+@import uk.gov.hmrc.agentclientrelationshipsfrontend.services.ClientServiceConfigurationService
 @import uk.gov.hmrc.govukfrontend.views.html.components.implicits.RichRadios
 @import uk.gov.hmrc.agentclientrelationshipsfrontend.config.Constants.ConfirmCancellationFieldName
 
@@ -25,8 +26,10 @@
         layout: Layout,
         formWithCSRF: FormWithCSRF,
         govukRadios: GovukRadios,
+        govukSummaryList: GovukSummaryList,
         govukInsetText: GovukInsetText,
-        submitButton: SubmitButton
+        submitButton: SubmitButton,
+        clientServiceConfigurationService: ClientServiceConfigurationService
 )
 
 @(form: Form[Boolean])(implicit request: AgentJourneyRequest[?], messages: Messages)
@@ -37,12 +40,27 @@
 
 @serviceKey = @{request.journey.getService}
 @clientName = @{request.journey.getClientDetailsResponse.name}
+@clientDetailField = @{clientServiceConfigurationService.firstClientDetailsFieldFor(serviceKey)}
 @serviceForAgentRole = @{request.journey.getClientDetailsResponse.hasExistingRelationshipFor match {
     case Some(role) => role
     case _ => serviceKey
 }}
 @definitiveAgentRoleFor = @{
     messages(s"definitiveAgentRoleFor.$serviceForAgentRole")
+}
+@currentStatus = @{
+    if(clientName.isEmpty) {
+        messages(s"$key.current-status.no-name", definitiveAgentRoleFor, messages(serviceForAgentRole))
+    } else {
+        messages(s"$key.current-status", definitiveAgentRoleFor, clientName, messages(serviceForAgentRole))
+    }
+}
+@outcome = @{
+    if(clientName.isEmpty) {
+        messages(s"$key.no-name.outcome", messages(serviceForAgentRole))
+    } else {
+        messages(s"$key.$serviceKey.outcome", clientName)
+    }
 }
 @pageTitle = @{
     messages(s"$key.header")
@@ -56,11 +74,23 @@
 ) {
 
     <h1 class="govuk-heading-xl">@pageTitle</h1>
-    <p class="govuk-body">@messages(s"$key.current-status", definitiveAgentRoleFor, clientName, messages(serviceForAgentRole))</p>
-    <p class="govuk-body">@messages(s"$key.$serviceKey.outcome", clientName)</p>
+    <p class="govuk-body">@currentStatus</p>
+    <p class="govuk-body">@outcome</p>
     @if(messages.isDefinedAt(s"$key.$serviceKey.inset")) {
         @govukInsetText(InsetText(
             content = Text(messages(s"$key.$serviceKey.inset"))
+        ))
+    }
+    @if(clientName.isEmpty) {
+        @govukSummaryList(SummaryList(Seq(
+            SummaryListRow(
+                key = Key(content = Text(messages(s"$key.clientId.${clientDetailField.name}"))),
+                value = Value(content = Text(request.journey.getClientId)),
+                actions = None
+            )
+        )))
+        @govukInsetText(InsetText(
+            content = Text(messages(s"$key.no-name.inset", messages(s"$key.clientId.${clientDetailField.name}")))
         ))
     }
 
