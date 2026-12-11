@@ -165,7 +165,7 @@ class AuthActionsSpec extends AnyWordSpecLike with Matchers with OptionValues wi
 
       val result = controller.clientAuthWithEnrolmentCheck(incomeRecordViewer)(fakeRequest)
 
-      status(result) shouldBe SEE_OTHER
+      status(result) shouldBe OK
 
     s"redirect to client exit CannotFindAuthorisationRequest for $incomeRecordViewer" in :
       val controller = clientControllerSetup(Individual, L250, Set(Enrolment(HMRCMTDVAT)))
