@@ -50,7 +50,7 @@
         content = Text(DisplayDate.displayDateForLangFromString(response.date))
     ))
     <h2 class="govuk-heading-m">@messages(s"$key.h2")</h2>
-    <p class="govuk-body">@messages(s"$key.p1", response.agentName, clientName, messages(s"checkYourAnswers.${response.service}"))</p>
+    <p class="govuk-body">@messages(s"$key.p1", response.agentName, clientName, messages(response.service))</p>
     @if(messages.isDefinedAt(s"$key.${response.service}.h2")) {
         <h2 class="govuk-heading-m">@messages(s"$key.${response.service}.h2")</h2>
         <p class="govuk-body">@messages(s"$key.p2")</p>

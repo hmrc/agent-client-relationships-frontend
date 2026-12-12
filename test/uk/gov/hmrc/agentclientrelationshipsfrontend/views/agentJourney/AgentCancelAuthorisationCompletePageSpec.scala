@@ -33,14 +33,14 @@ class AgentCancelAuthorisationCompletePageSpec extends ViewSpecSupport {
   val testClientName: String = "Test Client"
   val agentName: String = "ABC Accountants"
   val serviceLabels: Map[String, String] = Map(
-    "HMRC-MTD-IT" -> "Manage their Making Tax Digital for Income Tax",
-    "HMRC-MTD-VAT" -> "Manage their VAT",
-    "HMRC-CGT-PD" -> "Manage their Capital Gains Tax on UK property account",
-    "HMRC-PPT-ORG" -> "Manage their Plastic Packaging Tax",
-    "HMRC-CBC-ORG" -> "Manage their country-by-country reports",
-    "HMRC-PILLAR2-ORG" -> "Manage their Pillar 2 top-up taxes",
-    "HMRC-TERS-ORG" -> "Maintain their trust or an estate",
-    "HMRC-TERSNT-ORG" -> "Maintain their trust or an estate"
+    "HMRC-MTD-IT" -> "Making Tax Digital for Income Tax",
+    "HMRC-MTD-VAT" -> "VAT",
+    "HMRC-CGT-PD" -> "Capital Gains Tax on UK property account",
+    "HMRC-PPT-ORG" -> "Plastic Packaging Tax",
+    "HMRC-CBC-ORG" -> "country-by-country reporting",
+    "HMRC-PILLAR2-ORG" -> "Pillar 2 Top-up Taxes",
+    "HMRC-TERS-ORG" -> "Trusts and Estates",
+    "HMRC-TERSNT-ORG" -> "Trusts and Estates"
   )
 
   val confirmationData: AgentCancelAuthorisationResponse = AgentCancelAuthorisationResponse(
