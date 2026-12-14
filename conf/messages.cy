@@ -407,6 +407,17 @@ confirmCancellation.true=Iawn
 confirmCancellation.false=Na - mae angen i mi ddechrau eto
 confirmCancellation.agent-cancel-authorisation.error.required=Dewiswch ‘Iawn’ os hoffech ganslo awdurdodiad ar gyfer y cleient hwn
 confirmCancellation.current-status=Ar hyn o bryd rydych wedi’ch awdurdodi fel {0} i reoli {1} {2}.
+confirmCancellation.current-status.no-name=Ar hyn o bryd, rydych wedi’ch awdurdodi fel {0} i reoli {1} y cleient hwn.
+confirmCancellation.no-name.inset=Byddwn yn parhau i ddal cofnodion ar gyfer {0} y cleient hwn, ond ni fyddwn yn cadw ei enw.
+
+confirmCancellation.clientId.nino=rhif Yswiriant Gwladol
+confirmCancellation.clientId.vrn=rhif cofrestru TAW
+confirmCancellation.clientId.utr=Cyfeirnod Unigryw y Trethdalwr (UTR)
+confirmCancellation.clientId.urn=Cyfeirnod Unigryw (URN)
+confirmCancellation.clientId.cgtRef=Cyfeirnod cyfrif Treth Enillion Cyfalaf
+confirmCancellation.clientId.pptRef=Cyfeirnod Treth Deunydd Pacio Plastig
+confirmCancellation.clientId.cbcId=ID gwlad-wrth-wlad (CBC ID)
+confirmCancellation.clientId.PlrId=ID ar gyfer trethi atodol Colofn 2
 
 confirmCancellation.HMRC-MTD-IT.outcome=Os byddwch yn canslo’ch awdurdodiad, ni fyddwch yn gallu rheoli cyfrif Troi Treth yn Ddigidol ar gyfer Treth Incwm ar gyfer {0}.
 confirmCancellation.HMRC-MTD-IT-SUPP.outcome=Os byddwch yn canslo’ch awdurdodiad, ni fyddwch yn gallu rheoli cyfrif Troi Treth yn Ddigidol ar gyfer Treth Incwm ar gyfer {0}.
@@ -419,6 +430,7 @@ confirmCancellation.HMRC-PPT-ORG.outcome=Os byddwch yn canslo’ch awdurdodiad, 
 confirmCancellation.HMRC-CBC-ORG.outcome=Os byddwch yn canslo’ch awdurdodiad, ni fyddwch yn gallu rheoli Treth Deunydd Pacio Plastig ar gyfer {0}.
 confirmCancellation.HMRC-CBC-NONUK-ORG.outcome=Os byddwch yn canslo’ch awdurdodiad, ni fyddwch yn gallu rheoli Ymddiriedolaeth o adroddiadau gwlad wrth wlad {0}.
 confirmCancellation.HMRC-PILLAR2-ORG.outcome=Os byddwch yn canslo’ch awdurdodiad, ni fyddwch yn gallu rheoli trethi atodol Colofn 2 {0}.
+confirmCancellation.no-name.outcome=Os byddwch yn canslo’r awdurdodiad hwn, ni fyddwch yn gallu rheoli {0} y cleient hwn mwyach.
 
 confirmCancellation.HMRC-MTD-IT.inset=Ni fydd canslo’r awdurdodiad hwn yn canslo unrhyw awdurdodiad ar gyfer y cleient hwn ar gyfer Hunanasesiad yn awtomatig.
 
@@ -444,6 +456,7 @@ authorisationRequestComplete.agentHome=Ewch i’ch hafan y cyfrif gwasanaethau a
 
 agentCancelAuthorisationComplete.header=Awdurdodiad wedi’i ganslo
 agentCancelAuthorisationComplete.h2=Beth mae hyn yn ei olygu
+agentCancelAuthorisationComplete.clientName=y cleient hwn
 agentCancelAuthorisationComplete.p1=Nid yw {0} wedi’i awdurdodi mwyach i reoli {1} {2}.
 agentCancelAuthorisationComplete.HMRC-MTD-IT.h2=Os ydych eisoes wedi’ch awdurdodi i reoli Hunanasesiad ar gyfer y cleient hwn
 agentCancelAuthorisationComplete.p2=Efallai y bydd gennych awdurdodiad ar waith o hyd ar gyfer Hunanasesiad y cleient hwn. I’w wirio neu ei ganslo, bydd angen i chi wneud y canlynol:

@@ -407,6 +407,17 @@ confirmCancellation.true=Yes
 confirmCancellation.false=No - I need to start again
 confirmCancellation.agent-cancel-authorisation.error.required=Select ‘yes’ if you want to cancel authorisation for this client
 confirmCancellation.current-status=You are currently authorised as {0} to manage {1}’s {2}.
+confirmCancellation.current-status.no-name=You are currently authorised as {0} to manage this client’s {1}.
+confirmCancellation.no-name.inset=We still hold a record of this client’s {0}, but not their name.
+
+confirmCancellation.clientId.nino=National Insurance number
+confirmCancellation.clientId.vrn=VAT registration number
+confirmCancellation.clientId.utr=Unique Taxpayer Reference (UTR)
+confirmCancellation.clientId.urn=Unique Reference Number (URN)
+confirmCancellation.clientId.cgtRef=Capital Gains Tax account reference
+confirmCancellation.clientId.pptRef=Plastic Packaging Tax reference
+confirmCancellation.clientId.cbcId=country-by-country ID (CBC ID)
+confirmCancellation.clientId.PlrId=Pillar 2 top-up taxes ID
 
 confirmCancellation.HMRC-MTD-IT.outcome=If you cancel your authorisation, you will not be able to manage Making Tax Digital for Income Tax for {0}.
 confirmCancellation.HMRC-MTD-IT-SUPP.outcome=If you cancel your authorisation, you will not be able to manage Making Tax Digital for Income Tax for {0}.
@@ -419,6 +430,7 @@ confirmCancellation.HMRC-PPT-ORG.outcome=If you cancel your authorisation, you w
 confirmCancellation.HMRC-CBC-ORG.outcome=If you cancel your authorisation, you will not be able to manage country-by-country reports for {0}.
 confirmCancellation.HMRC-CBC-NONUK-ORG.outcome=If you cancel your authorisation, you will not be able to manage The Trust of {0} country-by-country reports.
 confirmCancellation.HMRC-PILLAR2-ORG.outcome=If you cancel your authorisation, you will not be able to manage {0}’s Pillar 2 top-up taxes.
+confirmCancellation.no-name.outcome=If you cancel this authorisation, you will no longer be able to manage their {0}.
 
 confirmCancellation.HMRC-MTD-IT.inset=Cancelling this authorisation will not automatically cancel any authorisation for this client for Self Assessment.
 
@@ -444,6 +456,7 @@ authorisationRequestComplete.agentHome=Go to your agent services account homepag
 
 agentCancelAuthorisationComplete.header=Authorisation cancelled
 agentCancelAuthorisationComplete.h2=What this means
+agentCancelAuthorisationComplete.clientName=this client
 agentCancelAuthorisationComplete.p1={0} is no longer authorised to manage {1}’s {2}.
 agentCancelAuthorisationComplete.HMRC-MTD-IT.h2=If you’re still authorised to manage Self Assessment for this client
 agentCancelAuthorisationComplete.p2=You might still have an authorisation in place for this client’s Self Assessment. To check or cancel it, you will need to:

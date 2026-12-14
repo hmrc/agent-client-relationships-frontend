@@ -133,7 +133,7 @@ class LocalDateFormatterSpec extends AnyWordSpec with Matchers {
     "return a LocalDate when today is the provided values" in {
       val today = LocalDate.now
       formatter.toDate("date", today.getDayOfMonth, today.getMonthValue, today.getYear) shouldBe
-        Right(LocalDate.parse(s"${today.getYear}-${today.getMonthValue}-${today.getDayOfMonth}"))
+        Right(today)
     }
 
     "return a form error when the provided values are in the future" in {

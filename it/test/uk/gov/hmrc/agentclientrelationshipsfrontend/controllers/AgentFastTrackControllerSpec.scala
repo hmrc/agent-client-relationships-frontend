@@ -30,9 +30,7 @@ import uk.gov.hmrc.agentclientrelationshipsfrontend.utils.{AgentClientRelationsh
 class AgentFastTrackControllerSpec extends ComponentSpecHelper with AuthStubs with AgentClientRelationshipStub with ScalaFutures {
 
   lazy val journeyType: AgentJourneyType = AgentJourneyType.AuthorisationRequest
-
-  def getClientDetailsUrl(service: String, clientId: String) = s"/agent-client-relationships/client/$service/details/$clientId"
-
+  
   //TODO Create TestData common and move identifiers there
   val urn = "XXTRUST10000100"
   val utr = "4937455253"
