@@ -47,7 +47,7 @@ class TestOnlyController @Inject()(mcc: MessagesControllerComponents,
   private val isLocalEnv = if (env.mode.equals(Mode.Test)) false else env.mode.equals(Mode.Dev)
 
   def getFastTrackForm: Action[AnyContent] = Action.async { implicit request =>
-    Future successful Ok(testFastTrackView(TestOnlyFastTrackForm.form(serviceConfig.allClientTypes, serviceConfig.allSupportedServices), isLocalEnv))
+    Future successful Ok(testFastTrackView(TestOnlyFastTrackForm.form(serviceConfig.allClientTypes, serviceConfig.allSupportedServices.filter(serviceConfig.supportsFastTrack)), isLocalEnv))
   }
 
   def journeySetup(journey: String): Action[AnyContent] = Action.async:

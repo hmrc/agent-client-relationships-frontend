@@ -47,6 +47,16 @@ class CheckYourAnswersController @Inject()(mcc: MessagesControllerComponents,
                                            actions: Actions
                                           )(implicit val executionContext: ExecutionContext, appConfig: AppConfig) extends FrontendController(mcc) with I18nSupport:
 
+  private def invalidVatRoleRedirect(journey: AgentJourney): Option[Call] =
+    Option.when(
+      journey.journeyType == AgentJourneyType.AuthorisationRequest &&
+        !serviceConfig.hasValidVatInvitationRole(journey.getService, journey.agentType)
+    ) {
+      if serviceConfig.supportsAgentRoles(serviceConfig.getServiceForForm(journey.getService)) then
+        routes.SelectAgentRoleController.show(journey.journeyType)
+      else routes.StartJourneyController.startJourney(journey.journeyType)
+    }
+
   def show(journeyType: AgentJourneyType): Action[AnyContent] = actions.getAgentJourney(journeyType):
     journeyRequest =>
       given AgentJourneyRequest[?] = journeyRequest
@@ -55,7 +65,7 @@ class CheckYourAnswersController @Inject()(mcc: MessagesControllerComponents,
       if journey.journeyComplete.nonEmpty then Redirect(appConfig.agentServicesAccountHomeUrl)
       else if journey.clientDetailsResponse.isEmpty then Redirect(routes.EnterClientIdController.show(journey.journeyType))
       else {
-        val conditionalExitUrl = journeyService.checkExitConditions
+        val conditionalExitUrl = journeyService.checkExitConditions.orElse(invalidVatRoleRedirect(journey).map(_.url))
         (journeyType, conditionalExitUrl) match {
           case (AgentJourneyType.AuthorisationRequest, None) =>
             Ok(checkYourAnswersPage(serviceConfig.supportsAgentRoles(journey.getService)))
@@ -76,7 +86,7 @@ class CheckYourAnswersController @Inject()(mcc: MessagesControllerComponents,
       else if journey.clientDetailsResponse.isEmpty then
         Future.successful(Redirect(routes.EnterClientIdController.show(journey.journeyType)))
       else {
-        val conditionalExitUrl = journeyService.checkExitConditions
+        val conditionalExitUrl = journeyService.checkExitConditions.orElse(invalidVatRoleRedirect(journey).map(_.url))
 
         (journeyType, conditionalExitUrl) match {
           case (AgentJourneyType.AuthorisationRequest, None) => for {

@@ -62,6 +62,7 @@ class AppConfig @Inject()(servicesConfig: ServicesConfig, config: Configuration)
   val mytaOtherTaxServicesGuidanceUrl: String = s"$govUkUrl/guidance/change-or-remove-your-tax-agents-authorisation"
 
   // Feature Flags
+  val vatSupportingAgentEnabled: Boolean = config.getOptional[Boolean]("features.vat-supporting-agent").getOrElse(false)
   val welshLanguageSupportEnabled: Boolean = config.getOptional[Boolean]("features.welsh-language-support").getOrElse(false)
 
   // Service config

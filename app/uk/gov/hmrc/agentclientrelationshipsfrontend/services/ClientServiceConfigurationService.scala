@@ -16,6 +16,7 @@
 
 package uk.gov.hmrc.agentclientrelationshipsfrontend.services
 
+import uk.gov.hmrc.agentclientrelationshipsfrontend.config.AppConfig
 import uk.gov.hmrc.agentclientrelationshipsfrontend.models.ClientDetailsResponse
 import uk.gov.hmrc.agentclientrelationshipsfrontend.models.client.ClientType
 import uk.gov.hmrc.agentclientrelationshipsfrontend.models.client.ClientType.{business, personal, trust}
@@ -26,7 +27,7 @@ import javax.inject.{Inject, Singleton}
 import scala.collection.immutable.ListMap
 
 @Singleton
-class ClientServiceConfigurationService @Inject() extends ServiceConstants {
+class ClientServiceConfigurationService @Inject()(appConfig: AppConfig) extends ServiceConstants {
 
   def orderedClientTypes: Seq[String] = Seq("personal", "business", "trust")
 
@@ -123,7 +124,36 @@ class ClientServiceConfigurationService @Inject() extends ServiceConstants {
       .clientTypes
       .contains(personal)
 
-  val supportingAgentServices: Seq[String] = Seq(HMRCMTDITSUPP)
+  private val vatAgentRoles = Seq(HMRCMTDVAT, HMRCMTDVATSUPP)
+
+  val supportingAgentServices: Seq[String] = Seq(HMRCMTDITSUPP, HMRCMTDVATSUPP)
+
+  def supportsFastTrack(service: String): Boolean =
+    services.contains(service) && (service != HMRCMTDVATSUPP || appConfig.vatSupportingAgentEnabled)
+
+  def hasValidVatInvitationRole(service: String, role: Option[String]): Boolean =
+    if !vatAgentRoles.contains(service) then true
+    else if appConfig.vatSupportingAgentEnabled then role.exists(vatAgentRoles.contains)
+    else service == HMRCMTDVAT && role.forall(_ == HMRCMTDVAT)
+
+  private val vatService = ServiceData(
+    serviceName = HMRCMTDVAT,
+    urlPart = Map(vat -> Set(HMRCMTDVAT)),
+    serviceOption = true,
+    // Keep this switch off for users until the follow-up Jira delivers approved English
+    // and Welsh VAT role-selection and supporting-agent consent content.
+    supportedAgentRoles = if appConfig.vatSupportingAgentEnabled then vatAgentRoles else Seq.empty,
+    clientTypes = Set(personal, business),
+    clientDetails = Seq(
+      ClientDetailsConfiguration(
+        name = "vrn",
+        regex = "^[0-9]{9}$",
+        inputType = "text",
+        width = 10,
+        clientIdType = "vrn"
+      )
+    )
+  )
 
   private val services: ListMap[String, ServiceData] = ListMap(
     HMRCMTDIT -> ServiceData(
@@ -179,21 +209,8 @@ class ClientServiceConfigurationService @Inject() extends ServiceConstants {
         )
       )
     ),
-    HMRCMTDVAT -> ServiceData(
-      serviceName = HMRCMTDVAT,
-      urlPart = Map(vat -> Set(HMRCMTDVAT)),
-      serviceOption = true,
-      clientTypes = Set(personal, business),
-      clientDetails = Seq(
-        ClientDetailsConfiguration(
-          name = "vrn",
-          regex = "^[0-9]{9}$",
-          inputType = "text",
-          width = 10,
-          clientIdType = "vrn"
-        )
-      )
-    ),
+    HMRCMTDVAT -> vatService,
+    HMRCMTDVATSUPP -> vatService.copy(serviceName = HMRCMTDVATSUPP, serviceOption = false, supportedAgentRoles = vatAgentRoles),
     HMRCTERSORG -> ServiceData(
       serviceName = HMRCTERSORG,
       urlPart = Map(trustsAndEstates -> Set(HMRCTERSORG, HMRCTERSNTORG)),

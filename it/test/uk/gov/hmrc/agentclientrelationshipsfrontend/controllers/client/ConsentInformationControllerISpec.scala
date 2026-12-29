@@ -24,7 +24,7 @@ import uk.gov.hmrc.agentclientrelationshipsfrontend.connectors.AgentClientRelati
 import uk.gov.hmrc.agentclientrelationshipsfrontend.models.client.ClientExitType
 import uk.gov.hmrc.agentclientrelationshipsfrontend.models.journey.ClientJourney
 import uk.gov.hmrc.agentclientrelationshipsfrontend.services.{ClientJourneyService, ClientServiceConfigurationService}
-import uk.gov.hmrc.agentclientrelationshipsfrontend.utils.WiremockHelper.stubPost
+import uk.gov.hmrc.agentclientrelationshipsfrontend.utils.WiremockHelper.{stubPost, verifyPost}
 import uk.gov.hmrc.agentclientrelationshipsfrontend.utils.{AuthStubs, ComponentSpecHelper}
 import uk.gov.hmrc.http.HeaderCarrier
 import uk.gov.hmrc.play.bootstrap.binders.RedirectUrl
@@ -73,6 +73,14 @@ class ConsentInformationControllerISpec extends ComponentSpecHelper with ScalaFu
   }
 
   "GET /authorisation-response/:uid/:taxService/consent-information" should {
+
+    "open an existing supporting VAT invitation using the ordinary VAT enrolment with the frontend switch off" in:
+      authoriseAsClientWithEnrolments(enrolment = "HMRC-MTD-VAT")
+      stubPost(validateInvitationUrl, OK, testValidateInvitationResponseJson("HMRC-MTD-VAT-SUPP").toString)
+      val result = get(routes.ConsentInformationController.show(testUid, "vat").url)
+      result.status shouldBe OK
+      await(journeyService.getJourney).flatMap(_.serviceKey) shouldBe Some("HMRC-MTD-VAT-SUPP")
+      verifyPost(validateInvitationUrl, Some(Json.obj("uid" -> testUid, "serviceKeys" -> Set("HMRC-MTD-VAT")).toString))
 
     "redirect to a InsufficientEnrolments exit page when the URL part is not valid for the user enrolments" in :
       authoriseAsClientWithEnrolments(enrolment = "HMRC-MTD-IT")
