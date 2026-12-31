@@ -51,6 +51,8 @@ class SelectAgentRoleController @Inject()(mcc: MessagesControllerComponents,
       given AgentJourneyRequest[?] = journeyRequest
       val journey = journeyRequest.journey
       if journey.clientDetailsResponse.isEmpty then Redirect(routes.EnterClientIdController.show(journey.journeyType))
+      else if !serviceConfig.supportsAgentRoles(serviceConfig.getServiceForForm(journey.getService)) then
+        Redirect(routes.CheckYourAnswersController.show(journeyType))
       else {
         val options = serviceConfig.getSupportedAgentRoles(journey.getService)
         Ok(selectAgentRolePage(
@@ -67,6 +69,8 @@ class SelectAgentRoleController @Inject()(mcc: MessagesControllerComponents,
       val journey = journeyRequest.journey
       if journey.clientDetailsResponse.isEmpty
       then Future.successful(Redirect(routes.EnterClientIdController.show(journey.journeyType)))
+      else if !serviceConfig.supportsAgentRoles(serviceConfig.getServiceForForm(journey.getService)) then
+        Future.successful(Redirect(routes.CheckYourAnswersController.show(journeyType)))
       else {
         val options = serviceConfig.getSupportedAgentRoles(journey.getServiceWithDefault)
         SelectFromOptionsForm.form(AgentRoleFieldName, options, journeyType.toString, journey.getClientDetailsResponse.name).bindFromRequest().fold(

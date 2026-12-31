@@ -68,6 +68,18 @@ class SelectAgentRoleControllerISpec extends ComponentSpecHelper with ScalaFutur
 
   "GET /authorisation-request/agent-role" should {
 
+    "redirect a VAT session away from the role selector when the switch is off" in {
+      authoriseAsAgent()
+      await(journeyService.saveJourney(journey.copy(clientService = Some("HMRC-MTD-VAT"))))
+      val expected = routes.CheckYourAnswersController.show(journeyType).url
+      val showResult = get(routes.SelectAgentRoleController.show(journeyType).url)
+      showResult.status shouldBe SEE_OTHER
+      showResult.header("Location").value shouldBe expected
+      val submitResult = post(routes.SelectAgentRoleController.onSubmit(journeyType).url)(Map.empty[String, Seq[String]])
+      submitResult.status shouldBe SEE_OTHER
+      submitResult.header("Location").value shouldBe expected
+    }
+
     "redirect to ASA dashboard when no journey session present" in {
       authoriseAsAgent()
       val result = get(routes.SelectAgentRoleController.show(journeyType).url)

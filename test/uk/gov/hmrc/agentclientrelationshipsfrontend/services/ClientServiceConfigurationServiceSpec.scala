@@ -16,6 +16,7 @@
 
 package uk.gov.hmrc.agentclientrelationshipsfrontend.services
 
+import org.mockito.Mockito.when
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpecLike
 import org.scalatestplus.mockito.MockitoSugar
@@ -24,9 +25,33 @@ import uk.gov.hmrc.agentclientrelationshipsfrontend.models.common.ClientDetailsC
 
 class ClientServiceConfigurationServiceSpec extends AnyWordSpecLike with Matchers with ServiceConstants with MockitoSugar :
 
-  implicit val appConfig: AppConfig = mock[AppConfig]
-  val services = new ClientServiceConfigurationService
+  val services = new ClientServiceConfigurationService(mock[AppConfig])
   val serviceNames: List[String] = List(incomeTax, vat, capitalGainsTaxUkProperty, plasticPackagingTax, pillar2, trustsAndEstates, trustsAndEstateNonTaxable, incomeRecordViewer, countryByCountryReporting)
+
+  "VAT supporting agents" should :
+
+    "preserve the existing VAT service with the switch off" in :
+      services.supportsFastTrack(HMRCMTDVATSUPP) shouldBe false
+      services.getUrlPart(HMRCMTDVATSUPP) shouldBe vat
+      services.hasValidVatInvitationRole(HMRCMTDVAT, Some(HMRCMTDVATSUPP)) shouldBe false
+      services.hasValidVatInvitationRole(HMRCMTDVAT, None) shouldBe true
+      services.supportsAgentRoles(HMRCMTDVAT) shouldBe false
+
+    "enable both roles through the existing VAT service with the switch on" in :
+      val appConfig = mock[AppConfig]
+      when(appConfig.vatSupportingAgentEnabled).thenReturn(true)
+      val enabled = new ClientServiceConfigurationService(appConfig)
+
+      enabled.getSupportedAgentRoles(HMRCMTDVAT) shouldBe Seq(HMRCMTDVAT, HMRCMTDVATSUPP)
+      enabled.getServiceKeysForUrlPart(vat) shouldBe Set(HMRCMTDVAT)
+      enabled.hasValidVatInvitationRole(HMRCMTDVAT, None) shouldBe false
+      enabled.hasValidVatInvitationRole(HMRCMTDVAT, Some(HMRCMTDVAT)) shouldBe true
+      enabled.hasValidVatInvitationRole(HMRCMTDVAT, Some(HMRCMTDVATSUPP)) shouldBe true
+      enabled.getServiceNameForUrlPart(vat) shouldBe HMRCMTDVAT
+      enabled.getServiceForForm(HMRCMTDVATSUPP) shouldBe HMRCMTDVAT
+      enabled.clientDetailsFor(HMRCMTDVATSUPP) shouldBe enabled.clientDetailsFor(HMRCMTDVAT)
+      enabled.allEnabledServices should not contain HMRCMTDVATSUPP
+      enabled.supportingAgentServices should contain (HMRCMTDVATSUPP)
 
   "getServiceKeysForUrlPart" should :
 

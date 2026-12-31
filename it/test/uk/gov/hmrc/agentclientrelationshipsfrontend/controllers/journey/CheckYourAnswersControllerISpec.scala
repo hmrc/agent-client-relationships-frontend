@@ -163,6 +163,15 @@ class CheckYourAnswersControllerISpec extends ComponentSpecHelper with ScalaFutu
       ))
 
   "POST /authorisation-request/confirm" should:
+    "restart VAT authorisation after the supporting role is switched off" in:
+      authoriseAsAgent()
+      await(journeyService.saveJourney(singleAgentRequestJourney(HMRCMTDVAT).copy(
+        agentType = Some("HMRC-MTD-VAT-SUPP")
+      )))
+      val result = post(routes.CheckYourAnswersController.onSubmit(AuthorisationRequest).url)(Map.empty[String, Seq[String]])
+      result.status shouldBe SEE_OTHER
+      result.header("Location").value shouldBe routes.StartJourneyController.startJourney(AuthorisationRequest).url
+
     servicesWithSingleAgentRole.foreach(service => s"redirect to authorisation request created for $service page when confirmed" in:
       authoriseAsAgent()
       await(journeyService.saveJourney(singleAgentRequestJourney(service)))

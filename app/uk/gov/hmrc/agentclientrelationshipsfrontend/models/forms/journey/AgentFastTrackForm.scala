@@ -57,7 +57,7 @@ object AgentFastTrackForm {
         "clientType" -> optional(lowerCaseText
           .verifying("UNSUPPORTED_CLIENT_TYPE", ClientType.validValues.contains)),
         "service" -> text
-          .verifying("UNSUPPORTED_SERVICE", clientServiceConfig.allSupportedServices.contains(_)),
+          .verifying("UNSUPPORTED_SERVICE", clientServiceConfig.supportsFastTrack),
         "clientIdentifierType" -> text
           .verifying("UNSUPPORTED_CLIENT_ID_TYPE", clientServiceConfig.allSupportedClientTypeIds.contains(_)),
         "clientIdentifier" -> uppercaseNormalizedText.verifying(validateClientId(clientServiceConfig.allClientIdRegex)),
